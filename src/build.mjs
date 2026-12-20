@@ -109,6 +109,6 @@ if (!routes.has('/vps/ganbeiyun')) throw Error('Missing legacy target');
 await put('usvps24/index.html','<!doctype html><meta charset="utf-8"><script>location.replace("/vps/ganbeiyun/"+location.search+location.hash)</script><a href="/vps/ganbeiyun/">干杯Cloud</a>');
 const manifest = hashes.sort().join('\n')+'\n';
 await put('files.sha256',manifest);
-const receipt = {inputKey:process.env.INPUT_KEY,source:'huarunwin/huarunwin-static',mirrorSha,rendererSha,content:digest(manifest),pages:routes.size,plans:plans.length,indexes:count,assets:assets.size};
+const receipt = {inputKey:process.env.INPUT_KEY,source:'huarunwin/vps',snapshotSha:mirrorSha,mirrorSha,rendererSha,content:digest(manifest),pages:routes.size,plans:plans.length,indexes:count,assets:assets.size};
 await put('version.json',JSON.stringify(receipt)+'\n');
 console.log(receipt);

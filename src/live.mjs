@@ -8,7 +8,7 @@ for (let attempt=0;attempt<15;attempt++) {
       return res;
     };
     const live=await (await read('version.json')).json();
-    if(live.rendererSha!==process.env.GITHUB_SHA || live.mirrorSha!==process.env.MIRROR_SHA ||
+    if(live.source!=='huarunwin/vps' || live.snapshotSha!==process.env.MIRROR_SHA || live.rendererSha!==process.env.GITHUB_SHA || live.mirrorSha!==process.env.MIRROR_SHA ||
       live.inputKey!==process.env.INPUT_KEY || !live.pages || !live.indexes) throw Error('Waiting for current revision');
     const page=await (await read('')).text();
     if(!page.includes('/vps/reader-') || !page.includes('vps-card-link')) throw Error('Unexpected project root');
