@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir, readdir, lstat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { parse, parseFragment, serialize } from 'parse5';
-import { site, primary, resource, target } from './routes.mjs';
+import { site, primary, target } from './routes.mjs';
+import { assetPath, localCss } from './assets.mjs';
 
 const [source, out, mirrorSha, rendererSha] = process.argv.slice(2);
 if (![mirrorSha,rendererSha].every(v => /^[a-f0-9]{40}$/.test(v))) throw Error('Expected two full revisions');
@@ -34,15 +35,6 @@ const runtime = '(' + 'function(){\n' + (await readFile(new URL('./routes.mjs',i
   '\n' + await readFile(new URL('./reader.js',import.meta.url),'utf8') + '\n})();';
 const runtimeName = 'reader-' + digest(runtime).slice(0,16) + '.js';
 await put(runtimeName,runtime);
-function local(raw,base) {
-  const path = resource(raw,base);
-  if (!path) return raw;
-  const file = path.slice('/vps/assets/'.length).split(/[?#]/)[0];
-  if (!/^(?:(?:vps-assets\/)?_next\/static\/(?:chunks|css)\/[\w.-]+\.(?:js|css)|brand\/[\w-]+\.svg|favicon\.svg|apple-touch-icon\.png)$/.test(file) ||
-      /(?:master|admin)[.-]/i.test(file)) throw Error('Unexpected asset ' + file);
-  assets.add(file);
-  return path;
-}
 for (const [route,file] of routes) {
   let raw = (await read(file)).toString();
   const canonical = primary + route;
@@ -76,8 +68,8 @@ for (const [route,file] of routes) {
         if (tag === 'a' && a.name === 'href') {
           a.value = target(a.value,canonical);
           if (a.value.startsWith(site+'/vps/')) links.add(new URL(a.value).pathname.slice(0,-1));
-        } else if (a.name === 'src' || a.name === 'href' || (tag === 'meta' && a.name === 'content' && a.value.startsWith(primary+'/')))
-          a.value = local(a.value,canonical);
+        } else if (a.name === 'src' || a.name === 'href' || a.name === 'data-rsc-css-href' || (tag === 'meta' && a.name === 'content' && a.value.startsWith(primary+'/')))
+          a.value = assetPath(a.value,canonical,assets);
       }
       visit(node);
       return true;
@@ -105,7 +97,7 @@ if (!plans.length) throw Error('Empty catalog');
 for (const plan of plans) if (!routes.has('/vps/'+(plan.provider === 'usvps24' ? 'ganbeiyun' : plan.provider)+'/'+plan.slug)) throw Error('Missing plan '+plan.slug);
 for (const file of assets) {
   let bytes = await read(file);
-  if (file.endsWith('.css')) bytes = bytes.toString().replace(/url\((['"]?)(\/brand\/[\w-]+\.svg)\1\)/g,(_,q,url)=>'url('+local(url,primary)+')');
+  if (file.endsWith('.css')) bytes = localCss(bytes.toString(),assets);
   if (file.endsWith('.js')) {
     for (const [,name] of bytes.toString().matchAll(/(?:from\s*|import\s*\(?\s*)["'\x60]\.\/([\w.-]+\.js)["'\x60]/g)) {
       if (!/(?:master|admin)[.-]/i.test(name)) assets.add(dirname(file)+'/'+name);
