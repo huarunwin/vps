@@ -30,6 +30,37 @@
     fix(a);
     if ([site,primary].includes(a.origin)) event.stopPropagation();
   }, true);
+  // Before hydration the visible search box can accept input while its
+  // companion (mobile/desktop) and the directory still have an empty query.
+  // Replay only the latest user edit, until the two controls agree.
+  let pending;
+  const cancelReplay = () => clearTimeout(pending);
+  window.addEventListener('click', cancelReplay, true);
+  window.addEventListener('pagehide', cancelReplay);
+  window.addEventListener('input', event => {
+    if (!event.isTrusted) return;
+    cancelReplay();
+    const input = event.target;
+    const selector = '.topbar-search-field input[type="search"]';
+    if (!input.matches?.(selector) || event.isComposing || !input.value) return;
+    const query = input.value;
+    let delay = 120;
+    function replay() {
+      const fields = [...document.querySelectorAll(selector)];
+      if (fields.length < 2 || fields.every(field => field.value === query)) return;
+      const field = fields.find(node => node.getClientRects().length);
+      if (!field || (field.value && field.value !== query)) return;
+      // Make a fresh DOM edit without notifying React twice about a keystroke.
+      const end = field.selectionEnd;
+      const start = field.selectionStart;
+      field.value = '';
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(field,query);
+      field.setSelectionRange(start ?? query.length,end ?? query.length);
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      if (delay < 5000) pending = setTimeout(replay,delay *= 2);
+    }
+    pending = setTimeout(replay,delay);
+  }, true);
   const read = window.fetch.bind(window);
   window.fetch = (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input, base);
