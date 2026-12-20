@@ -1,0 +1,1 @@
+import{r as e}from"./framework-BqflkQmk.js";var t=e();function n({children:e,href:n,...r}){return(0,t.jsx)(`a`,{href:n,...r,children:e})}export{n as t};
