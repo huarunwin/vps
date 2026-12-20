@@ -1,0 +1,91 @@
+name: Publish VPS reading site
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mirror: ${{ steps.check.outputs.mirror }}
+      key: ${{ steps.check.outputs.key }}
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: check
+        run: node src/check.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v6
+        if: steps.check.outputs.changed == 'true'
+        with:
+          repository: huarunwin/huarunwin-static
+          ref: ${{ steps.check.outputs.mirror }}
+          path: snapshot
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /vps.html
+            /vps/
+            /vps-assets/
+            /_reader/shell/
+            /_next/static/vps-catalog/
+            /_next/static/css/
+            /_next/static/chunks/
+            /brand/
+            /favicon.svg
+            /apple-touch-icon.png
+      - if: steps.check.outputs.changed == 'true'
+        env:
+          MIRROR_SHA: ${{ steps.check.outputs.mirror }}
+          INPUT_KEY: ${{ steps.check.outputs.key }}
+        run: |
+          test "$(git -C snapshot rev-parse HEAD)" = "$MIRROR_SHA"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build -- snapshot dist "$MIRROR_SHA" "$GITHUB_SHA"
+          (cd dist && sha256sum --quiet -c files.sha256)
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.check.outputs.changed == 'true'
+        with:
+          path: dist
+  deploy:
+    if: needs.build.outputs.changed == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: release
+  verify-live:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node src/live.mjs
+        env:
+          MIRROR_SHA: ${{ needs.build.outputs.mirror }}
+          INPUT_KEY: ${{ needs.build.outputs.key }}
