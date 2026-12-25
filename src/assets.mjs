@@ -4,7 +4,7 @@ export function assetPath(raw, base, assets) {
   const path = resource(raw, base);
   if (!path) return raw;
   const file = path.slice('/vps/assets/'.length).split(/[?#]/)[0];
-  if (!/^(?:(?:vps-assets\/)?_next\/static\/(?:chunks|css)\/[\w.-]+\.(?:js|css)|brand\/[\w-]+\.svg|vps-assets\/_next\/static\/brand\/x-logo\.svg|favicon\.svg|apple-touch-icon\.png)$/.test(file) ||
+  if (!/^(?:(?:vps-assets\/)?_next\/static\/(?:chunks|css)\/[\w.-]+\.(?:js|css)|brand\/[\w-]+\.svg|vps-assets\/_next\/static\/brand\/x-logo\.svg|vps-assets\/ppflight\.svg|favicon\.svg|apple-touch-icon\.png)$/.test(file) ||
       /(?:master|admin)[.-]/i.test(file)) throw Error('Unexpected asset ' + file);
   assets.add(file);
   return path;
