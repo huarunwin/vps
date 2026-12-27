@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="panstar-cinema-favicon-bg" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171922"/>
+      <stop offset="0.52" stop-color="#101218"/>
+      <stop offset="1" stop-color="#090A0E"/>
+    </linearGradient>
+    <linearGradient id="panstar-cinema-favicon-rim" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6E7CA" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#DFC79E" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#B89662" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="panstar-cinema-favicon-orbit" x1="17" y1="14" x2="53" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FAF5EC"/>
+      <stop offset="0.48" stop-color="#E4CC9F"/>
+      <stop offset="1" stop-color="#BD9A64"/>
+    </linearGradient>
+    <linearGradient id="panstar-cinema-favicon-star" x1="25" y1="22" x2="40" y2="39" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#E5CD9E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#panstar-cinema-favicon-bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="url(#panstar-cinema-favicon-rim)" stroke-width="1.5"/>
+  <path d="M19 50V15H36.5C47.3 15 53.5 21.4 53.5 30.6C53.5 38.5 48.4 43.5 41.7 44.6" stroke="url(#panstar-cinema-favicon-orbit)" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40.3 44.6C44.8 45.7 48.2 48 51 51.1" stroke="#D7BC8E" stroke-width="3.9" stroke-linecap="round"/>
+  <path d="M28.8 33.2C33.9 32.9 38.4 34.9 41.9 38.9" stroke="#CAAF80" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="32.5" cy="30" r="8" fill="#0B0C10" fill-opacity="0.88"/>
+  <path d="M32.5 22L35.1 27.5L40.6 30L35.1 32.5L32.5 38L29.9 32.5L24.4 30L29.9 27.5L32.5 22Z" fill="url(#panstar-cinema-favicon-star)"/>
+  <circle cx="32.5" cy="30" r="2.2" fill="#DFC496"/>
+</svg>
