@@ -16,3 +16,14 @@ test('both stylesheet layouts keep the brand icon in the project', () => {
   assert.deepEqual([...assets],['brand/x-logo.svg',icon]);
   assert.throws(()=>localCss('url(/vps-assets/_next/static/brand/private.svg)',assets));
 });
+
+test('VPS brand images are local and limited to public asset names', () => {
+  const assets = new Set();
+  for (const name of ['ppflight.svg', 'providers/jtti/icon.ico', 'providers/vmiss/icon.png', 'providers/dmit/logo.svg']) {
+    const url = '/vps-assets/' + name;
+    assert.equal(localCss('url('+url+')',assets),'url(/vps/assets'+url+')');
+    assert.ok(assets.has(url.slice(1)));
+  }
+  for (const name of ['private.png','logo.html','icon.svg.js','icon.webp'])
+    assert.throws(()=>localCss('url(/vps-assets/providers/jtti/'+name+')',assets));
+});

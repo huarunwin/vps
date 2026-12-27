@@ -25,6 +25,13 @@
       const dark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
     }
+    // Compact detail pages have no React runtime. Keep provider menus usable.
+    if (document.documentElement.hasAttribute('data-pages-static')) {
+      const trigger = event.target.closest('.vps-provider-actions > button[aria-controls]');
+      const dialog = event.target.closest('dialog.vps-provider-menu');
+      if (trigger) document.getElementById(trigger.getAttribute('aria-controls'))?.showModal();
+      if (dialog && (event.target === dialog || event.target.closest('button'))) dialog.close();
+    }
     const a = event.target.closest('a[href]');
     if (!a) return;
     fix(a);
