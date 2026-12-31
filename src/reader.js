@@ -25,11 +25,14 @@
       const dark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
     }
-    // Compact detail pages have no React runtime. Keep provider menus usable.
+    // Compact detail pages have no React runtime. Use native dialogs for both provider menus and profiles.
     if (document.documentElement.hasAttribute('data-pages-static')) {
-      const trigger = event.target.closest('.vps-provider-actions > button[aria-controls]');
+      const trigger = event.target.closest('.vps-provider-actions > button[aria-controls], button.vps-profile-trigger[aria-controls]');
       const dialog = event.target.closest('dialog.vps-provider-menu');
-      if (trigger) document.getElementById(trigger.getAttribute('aria-controls'))?.showModal();
+      if (trigger) {
+        const menu = document.getElementById(trigger.getAttribute('aria-controls'));
+        if (menu instanceof HTMLDialogElement && !menu.open) menu.showModal();
+      }
       if (dialog && (event.target === dialog || event.target.closest('button'))) dialog.close();
     }
     const a = event.target.closest('a[href]');
